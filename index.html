@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Visualizzatore LaTeX</title>
+
+	<!-- KaTeX CSS -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			min-height: 100vh;
+			padding: 20px;
+		}
+
+		.container {
+			max-width: 900px;
+			margin: 0 auto;
+			background: white;
+			border-radius: 20px;
+			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+			padding: 40px;
+		}
+
+		h1 {
+			text-align: center;
+			color: #333;
+			margin-bottom: 30px;
+			font-size: 2.5em;
+		}
+
+		.input-section {
+			margin-bottom: 30px;
+		}
+
+		label {
+			display: block;
+			margin-bottom: 10px;
+			color: #555;
+			font-weight: 600;
+			font-size: 1.1em;
+		}
+
+		textarea {
+			width: 100%;
+			padding: 15px;
+			border: 2px solid #ddd;
+			border-radius: 10px;
+			font-size: 16px;
+			font-family: 'Courier New', monospace;
+			resize: vertical;
+			min-height: 120px;
+			transition: border-color 0.3s;
+		}
+
+		textarea:focus {
+			outline: none;
+			border-color: #667eea;
+		}
+
+		.button-group {
+			display: flex;
+			gap: 10px;
+			margin-bottom: 30px;
+		}
+
+		button {
+			flex: 1;
+			padding: 15px 30px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			border: none;
+			border-radius: 10px;
+			font-size: 16px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: transform 0.2s, box-shadow 0.2s;
+		}
+
+		button:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+		}
+
+		button:active {
+			transform: translateY(0);
+		}
+
+		.clear-btn {
+			background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+		}
+
+		.output-section {
+			background: #f8f9fa;
+			border: 2px solid #e9ecef;
+			border-radius: 10px;
+			padding: 30px;
+			min-height: 150px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.output-content {
+			font-size: 1.5em;
+			text-align: center;
+			width: 100%;
+		}
+
+		.examples {
+			margin-top: 30px;
+			padding: 20px;
+			background: #e3f2fd;
+			border-radius: 10px;
+		}
+
+		.examples h3 {
+			color: #1976d2;
+			margin-bottom: 15px;
+		}
+
+		.example-item {
+			margin: 10px 0;
+			padding: 10px;
+			background: white;
+			border-radius: 5px;
+			cursor: pointer;
+			transition: background 0.2s;
+		}
+
+		.example-item:hover {
+			background: #bbdefb;
+		}
+
+		.example-item code {
+			font-family: 'Courier New', monospace;
+			color: #d32f2f;
+		}
+
+		.error {
+			color: #d32f2f;
+			font-size: 14px;
+			margin-top: 10px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<h1>📐 Visualizzatore LaTeX</h1>
+
+		<div class="input-section">
+			<label for="latexInput">Inserisci espressione LaTeX:</label>
+			<textarea id="latexInput" placeholder="Esempio: x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}"></textarea>
+			<div id="error" class="error"></div>
+		</div>
+
+		<div class="button-group">
+			<button onclick="renderLatex()">🎨 Visualizza</button>
+			<button class="clear-btn" onclick="clearAll()">🗑️ Pulisci</button>
+		</div>
+
+		<div class="output-section">
+			<div id="output" class="output-content">
+				<span style="color: #999;">Il risultato apparirà qui...</span>
+			</div>
+		</div>
+
+		<div class="examples">
+			<h3>📚 Esempi da provare:</h3>
+			<div class="example-item" onclick="useExample('x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}')">
+				<strong>Formula quadratica:</strong> <code>x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}</code>
+			</div>
+			<div class="example-item" onclick="useExample('E = mc^2')">
+				<strong>Relatività di Einstein:</strong> <code>E = mc^2</code>
+			</div>
+			<div class="example-item" onclick="useExample('\\int_{a}^{b} f(x) \\, dx')">
+				<strong>Integrale definito:</strong> <code>\int_{a}^{b} f(x) \, dx</code>
+			</div>
+			<div class="example-item" onclick="useExample('\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}')">
+				<strong>Sommatoria:</strong> <code>\sum_{i=1}^{n} i = \frac{n(n+1)}{2}</code>
+			</div>
+			<div class="example-item" onclick="useExample('\\lim_{x \\to \\infty} \\frac{1}{x} = 0')">
+				<strong>Limite:</strong> <code>\lim_{x \to \infty} \frac{1}{x} = 0</code>
+			</div>
+			<div class="example-item" onclick="useExample('\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}')">
+				<strong>Matrice:</strong> <code>\begin{bmatrix} a & b \\ c & d \end{bmatrix}</code>
+			</div>
+		</div>
+	</div>
+
+	<!-- KaTeX JS -->
+	<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+	<script>
+		const latexInput = document.getElementById('latexInput');
+		const output = document.getElementById('output');
+		const errorDiv = document.getElementById('error');
+
+		// Render on Enter key
+		latexInput.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && e.ctrlKey) {
+				renderLatex();
+			}
+		});
+
+		// Auto-render on input (optional, with debounce)
+		let debounceTimer;
+		latexInput.addEventListener('input', function () {
+			clearTimeout(debounceTimer);
+			debounceTimer = setTimeout(() => {
+				renderLatex();
+			}, 500);
+		});
+
+		function renderLatex() {
+			const latex = latexInput.value.trim();
+			errorDiv.textContent = '';
+
+			if (!latex) {
+				output.innerHTML = '<span style="color: #999;">Inserisci un\'espressione LaTeX...</span>';
+				return;
+			}
+
+			try {
+				output.innerHTML = '';
+				katex.render(latex, output, {
+					throwOnError: true,
+					displayMode: true,
+					output: 'html'
+				});
+			} catch (error) {
+				errorDiv.textContent = '❌ Errore: ' + error.message;
+				output.innerHTML = '<span style="color: #d32f2f;">Errore nella visualizzazione</span>';
+			}
+		}
+
+		function clearAll() {
+			latexInput.value = '';
+			output.innerHTML = '<span style="color: #999;">Il risultato apparirà qui...</span>';
+			errorDiv.textContent = '';
+		}
+
+		function useExample(latex) {
+			latexInput.value = latex;
+			renderLatex();
+			latexInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		}
+
+		// Render initial example on load
+		window.addEventListener('load', function () {
+			latexInput.value = 'x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}';
+			renderLatex();
+		});
+	</script>
+</body>
+
+</html>
