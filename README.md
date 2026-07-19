@@ -2,7 +2,6 @@
 
 Visualizzatore semplice per espressioni LaTeX.
 
-
 Questa piccola pagina HTML permette di inserire espressioni LaTeX in una casella di testo e visualizzarne il risultato usando KaTeX.
 
 ## Caratteristiche
